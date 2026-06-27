@@ -1,0 +1,28 @@
+#!/bin/sh
+
+printf "Enter the folder name (e.g., 'CD 1' or '.' for current folder): "
+read -r target_dir
+
+if [ ! -d "$target_dir" ]; then
+  echo "Error: Directory '$target_dir' not found."
+  exit 1
+fi
+
+echo "Starting conversion..."
+for file in "$target_dir"/*.flac; do
+  if [ ! -f "$file" ]; then
+    continue
+  fi
+  
+  echo "Converting: $(basename "$file")"
+
+# run ffmeg. If file converted delete FLAC file
+  if ffmpeg -i "$file" -ab 320k -map_metadata 0 -id3v2_version 3 "${file%.flac}.mp3"; then
+    rm "$file"
+  else
+    echo "Warning: Failed to convert - FLAC version kept"
+  fi
+done
+
+
+echo "Done! All FLAC files have been converted, and deleted. MP3 files remain."
